@@ -1,0 +1,80 @@
+.world-choice {padding:0;border:0;margin:0 0 14px;min-width:0}
+.world-choice legend {font-size:.94rem;font-weight:700;margin-bottom:6px}
+.world-choice div {display:flex;gap:8px}
+.world-choice button {padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-weight:700}
+.world-choice button[aria-pressed=true] {border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+[role=group][aria-label="Спільний голосовий чат"] {margin:14px 0}
+html[data-world=hogwarts] {
+  --bg:#101e22;--panel:#1b2b2d;--border:#42504c;--text:#f6eedc;--muted:#c6c7b9;--faint:#b4b6a7;
+  --gold:#ebcb8c;--accent:#a3c9bd;--sun:var(--house-sun,#e18b76);--moon:var(--house-moon,#89cbb2);
+}
+html[data-world=hogwarts] body {background:radial-gradient(ellipse at 48% -35%,#31483f,transparent 63%),var(--bg)}
+html[data-world=hogwarts] .topbar {background:#122226;border-color:#454c41}
+html[data-world=hogwarts] .brand span {color:#f0dfb0;letter-spacing:.015em}
+html[data-world=hogwarts] nav button[aria-current=page] {background:#293b37;color:#f6e5b7}
+html[data-world=hogwarts] .hero {background:#203136;border:1px solid #69705d;border-radius:8px;min-height:500px}
+html[data-world=hogwarts] .hero-picture {background-image:url('/art/atlas-castle.webp');background-position:57% 40%;background-size:cover}
+html[data-world=hogwarts] .hero::before {background:linear-gradient(0deg,#101b1c 0%,#101b1ca8 26%,transparent 54%)}
+html[data-world=hogwarts] .hero::after {content:"";position:absolute;inset:9px;border:1px solid #dbc89159;pointer-events:none;border-radius:2px}
+html[data-world=hogwarts] .hero-copy {padding:28px 36px 34px}
+html[data-world=hogwarts] .hero h1 {color:#fff4dc;text-shadow:0 3px 16px #07100d}
+html[data-world=hogwarts] .hero h1 em {color:#eacd90}
+html[data-world=hogwarts] .hero-copy p {color:#efe7d1;max-width:30rem}
+html[data-world=hogwarts] .panel,html[data-world=hogwarts] .power-card {border-radius:8px}
+html[data-world=hogwarts] .entry {background:linear-gradient(145deg,#283b38,#1a2a2c 68%);border-color:#5c6354}
+html[data-world=hogwarts] .entry-symbol {display:none}
+html[data-world=hogwarts] .switch,html[data-world=hogwarts] :is(input,textarea,select) {background:#152628;border-color:#516258;color:var(--text)}
+html[data-world=hogwarts] .switch .selected {background:#3d5148;color:#fff1d5}
+html[data-world=hogwarts] :is(input,textarea)::placeholder {color:#aeb5a9}
+html[data-world=hogwarts] :is(.switch,input,textarea,select,.primary,.secondary) {border-radius:6px}
+html[data-world=hogwarts] .entry-facts {border-color:#4d594d}
+html[data-world=hogwarts] .primary {background:#e4c686;border-color:#ecd29c;color:#202f29}
+html[data-world=hogwarts] .primary:hover:not(:disabled) {background:#f0d8a1}
+html[data-world=hogwarts] .secondary {background:#293c39;border-color:#586759;color:#e6e6d5}
+html[data-world=hogwarts] .secondary:hover:not(:disabled) {background:#3a4f47}
+html[data-world=hogwarts] .text-btn {color:#e1c995}
+html[data-world=hogwarts] .power-card {background:linear-gradient(105deg,#233932,#1b2b2d 70%)}
+html[data-world=hogwarts] .power-glyph {border-radius:50%;color:#e5cb93;border-color:#a0936c;background:#334039}
+html[data-world=hogwarts] .fluttershy .power-glyph {color:#b5d5cc;background:#2b4141;border-color:#6b8d82}
+html[data-world=hogwarts] :is(.team.sun,.tile.sun,.sun .crest) {--house:var(--house-sun);--ink:var(--ink-sun)}
+html[data-world=hogwarts] :is(.team.moon,.tile.moon,.moon .crest) {--house:var(--house-moon);--ink:var(--ink-moon)}
+html[data-world=hogwarts] .team {background:linear-gradient(130deg,color-mix(in srgb,var(--ink) 44%,var(--panel)),var(--panel) 78%);border-top:3px solid var(--house)}
+html[data-world=hogwarts] .team .crest {border-radius:4px 4px 22px 22px;background:var(--ink);color:white;border-color:var(--house)}
+html[data-world=hogwarts] .ink-option {grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-start;gap:8px}
+html[data-world=hogwarts] .ink-option input {width:18px;height:18px;margin-top:2px;accent-color:#c4ad77;flex:none}
+html[data-world=hogwarts] .ink-option small {display:block;font-size:.8rem;font-weight:400}
+html[data-world=hogwarts] .board {position:relative;isolation:isolate;padding:10px;border:1px solid #af966b;border-radius:6px;background-color:#c7b184;background-image:repeating-radial-gradient(ellipse at -10% 110%,transparent 0 24px,#94774736 25px,transparent 27px 38px),repeating-linear-gradient(90deg,transparent 0 74px,#94774722 75px,transparent 76px)}
+html[data-world=hogwarts] .tile {background:linear-gradient(135deg,#f3e5bd,#d7c299);color:#362d23;border:1px solid #a68f65;border-radius:4px;box-shadow:0 1px 2px #533c263d}
+html[data-world=hogwarts] .tile:not(:disabled):hover {outline:2px solid #66532c;outline-offset:0}
+html[data-world=hogwarts] :is(.tile.sun,.tile.moon) {background:linear-gradient(135deg,var(--ink),color-mix(in srgb,var(--ink) 80%,#151a12));color:#fff3d3;border-color:var(--house)}
+html[data-world=hogwarts] .tile.neutral {background:#ab9775;color:#211c17}
+html[data-world=hogwarts] .tile.discord {background:#173a2b;color:#dbf2d0;border-color:#7bb587}
+html[data-world=hogwarts] .tile.revealed {box-shadow:inset 0 0 0 2px #ffffff42}
+html[data-world=hogwarts] .card-mark {opacity:1}
+html[data-world=hogwarts] .tile.revealed .card-mark {font-size:1.06rem}
+html[data-world=hogwarts] .score {background:#233532;border-color:#4b5c50}
+html[data-world=hogwarts] .clue b {background:#354a40}
+html[data-world=hogwarts] .ink-notice {color:var(--gold);font-size:.88rem}
+html[data-world=hogwarts] .clue .faded {font-style:italic;font-weight:450;color:var(--muted)}
+html[data-world=hogwarts] .chosen-card,html[data-world=hogwarts] dialog {background:#203231;border-color:#867d5e}
+html[data-world=hogwarts] #toast {background:#f1e3c0;color:#22332c}
+html[data-world=hogwarts] .deck-cover {color:#e6c986;background:radial-gradient(ellipse at 60% 84%,#61716a,#263e3f)}
+html[data-world=hogwarts] .deck-cover.tone-1 {background:radial-gradient(ellipse at 60% 84%,#827155,#483d31)}
+html[data-world=hogwarts] .deck-cover.tone-2 {background:radial-gradient(ellipse at 60% 84%,#547066,#213b37)}
+html[data-world=hogwarts] .fresh-ink {animation:seal-reveal .8s ease-out}
+html[data-world=hogwarts] .fresh-ink::after {content:"";pointer-events:none;position:absolute;top:12%;left:4%;width:9px;height:15px;border-radius:65% 45% 48% 42%;color:#493a2e;background:currentColor;box-shadow:10px 9px 0 -1px,24px -3px 0 -1px,34px 5px 0 -1px;transform:rotate(65deg);animation:ink-steps .85s both}
+html[data-world=hogwarts] .dark-mark::after {content:"";position:absolute;inset:-6px;pointer-events:none;border-radius:10px;background:radial-gradient(ellipse at 45% 85%,#517e5266,transparent 65%),radial-gradient(ellipse at 65% 45%,#78af7666,transparent 64%);animation:mark-mist 2s ease-in-out both}
+@keyframes seal-reveal {0%{filter:sepia(.9);transform:scale(.965)}65%{filter:brightness(1.2)}}
+@keyframes ink-steps {0%{opacity:0}30%{opacity:.9}80%{opacity:.65}100%{opacity:0;left:38%}}
+@keyframes mark-mist {0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+html[data-world=hogwarts] .pony-scene {display:none}
+@media (max-width:720px) {
+  html[data-world=hogwarts] .hero {min-height:270px;aspect-ratio:1.48}
+  html[data-world=hogwarts] .hero-copy {padding:22px}
+  html[data-world=hogwarts] .hero::before {background:linear-gradient(0deg,#111d1e 0%,#172525bd 32%,transparent 76%)}
+  html[data-world=hogwarts] .board {padding:5px}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-world=hogwarts] .fresh-ink {animation:none}
+  html[data-world=hogwarts] .fresh-ink::after,html[data-world=hogwarts] .dark-mark::after {display:none}
+}
