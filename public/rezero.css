@@ -12,7 +12,6 @@ html[data-world="rezero"] {
   --moon: #98d2ff;
 }
 
-
 html[data-world="rezero"] body {
   background:
     radial-gradient(ellipse at 35% -15%, #382559 0%, transparent 58%),
@@ -34,18 +33,27 @@ html[data-world="rezero"] nav button[aria-current="page"] {
   color: #ffe3f0;
 }
 
-
 html[data-world="rezero"] .hero {
+  position: relative;
+  overflow: hidden;
   background: #221936;
   border-color: #634d8c;
   border-radius: 22px;
 }
 
 html[data-world="rezero"] .hero-picture {
-  background: url("/art/rezero-hero.webp") no-repeat center top / 100% auto;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("/art/rezero-hero.webp") no-repeat center top / cover;
 }
 
 html[data-world="rezero"] .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background: linear-gradient(
     0deg,
     #1e1530 4%,
@@ -53,6 +61,11 @@ html[data-world="rezero"] .hero::before {
     rgba(34, 25, 54, 0.72) 40%,
     transparent 68%
   );
+}
+
+html[data-world="rezero"] .hero-copy {
+  position: relative;
+  z-index: 2;
 }
 
 html[data-world="rezero"] .hero h1 {
