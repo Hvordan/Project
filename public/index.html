@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uk" data-world="hogwarts">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101f24" />
+    <title>Таємні знаки Гоґвортсу</title>
+    <link rel="icon" href="/art/castle-seal.png" type="image/png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/hogwarts.css" />
+    <script defer src="/socket.io/socket.io.js"></script>
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="bar-inner">
+        <button class="brand" data-nav="play" aria-label="Гоґвортс — грати">
+          <img src="/art/castle-seal.png" alt="" /><span>Гоґвортс</span>
+        </button>
+        <nav aria-label="Головне меню">
+          <button data-nav="play">Грати</button><button data-nav="decks">Колоди</button
+          ><button data-nav="rules">Правила</button>
+        </nav>
+      </div>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <!-- Ігрові ефекти (public/effects.js): живуть поза #app, тож перемальовування їх не зачіпає. -->
+    <div id="banner" role="status" aria-live="polite"></div>
+    <div id="flash" aria-hidden="true"></div>
+    <div id="finale" hidden></div>
+    <dialog id="modal"><div id="modal-content"></div></dialog>
+    <noscript>Для гри увімкни JavaScript у браузері.</noscript>
+  </body>
+</html>
