@@ -1,7 +1,8 @@
 import { $, esc, notify, modal, closeModal, entryPage, rulesPage, decksPage, deckEditor, aiDeckEditor, libraryPage } from "./ui.js";
 import { lobbyPage, gamePage } from "./room.js";
 import "./pony.js";
-import "./umbridge.js"; //  подключение модуля Амбридж для мира Хогвартс
+import "./umbridge.js"; // подключение модуля Амбридж для мира Хогвартс
+import "./rem.js"; // подключение модуля Рем для мира Re:Zero
 import { worlds, houses, defaultHouses, roomStyle } from "./worlds.js";
 import { roomVoice } from "./voice.js";
 import * as effects from "./effects.js";
@@ -52,8 +53,9 @@ function rememberEntry() {
 }
 function render() {
   rememberEntry();
+  // Підтримка третього світу rezero поруч із hogwarts та equestria
   const worldId = room?.world || selectedWorld;
-  const world = worlds[worldId];
+  const world = worlds[worldId] || worlds.equestria;
   const root = document.documentElement;
   root.dataset.world = worldId;
   document.title = "Таємні знаки " + world.genitive;
@@ -62,7 +64,7 @@ function render() {
   const icon = worldId === "hogwarts" ? "/art/castle-seal.png" : "/art/sigil.svg";
   const favicon = document.querySelector('link[rel="icon"]');
   if (favicon.getAttribute("href") !== icon) {
-    // Тип іконки має відповідати файлу: PNG для Гоґвортсу, SVG для Еквестрії.
+    // Тип іконки має відповідати файлу: PNG для Гоґвортсу, SVG для Еквестрії й Re:Zero.
     favicon.setAttribute("type", icon.endsWith(".svg") ? "image/svg+xml" : "image/png");
     favicon.setAttribute("href", icon);
     $(".brand img").setAttribute("src", icon);
@@ -94,10 +96,10 @@ function render() {
   renderedContext = context;
   document
     .querySelectorAll("nav [data-nav]")
-    .forEach((b) => b.setAttribute("aria-current", b.dataset.nav === (page === "library" ? "decks" : page) ? "page" : "false")); 
-    if (page === "rules") app.innerHTML = rulesPage(worldId);
+    .forEach((b) => b.setAttribute("aria-current", b.dataset.nav === (page === "library" ? "decks" : page) ? "page" : "false"));
+  if (page === "rules") app.innerHTML = rulesPage(worldId);
   else if (page === "decks") app.innerHTML = decksPage(visibleDecks);
-  else if (page === "library") app.innerHTML = libraryPage(library, libraryQuery); 
+  else if (page === "library") app.innerHTML = libraryPage(library, libraryQuery);
   else if (!room) app.innerHTML = entryPage(mode, nick, code, online, worldId);
   else
     app.innerHTML =
@@ -172,9 +174,9 @@ async function api(path, method = "GET", body) {
     headers: { "X-Deck-Key": key, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const result = response.status === 204 ? null : await response.json().catch(() => null); 
-  if (!response.ok || (result === null && response.status !== 204)) 
-    throw new Error(result?.error || "Сервер тимчасово недоступний. Спробуй за хвилину."); 
+  const result = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok || (result === null && response.status !== 204))
+    throw new Error(result?.error || "Сервер тимчасово недоступний. Спробуй за хвилину.");
   return result;
 }
 async function loadDecks() {
@@ -245,7 +247,7 @@ socket.on("state", (state) => {
     $("#modal-content").querySelector("[data-turn-id],#magic-form")
   )
     closeModal();
-  // Ефекти порівнюють старий і новий стан: переворот або чорнильний слід, банери, фінал.
+  // Ефекти порівнюють старий і новий стан: переворот, проявлення чи чорнильний слід, банери, фінал.
   const events = effects.diff(room, state);
   effects.prepare(events);
   room = state;
@@ -337,7 +339,7 @@ async function handleButton(b) {
     return forget();
   }
   if (d.seat) return await act({ type: "seat", team: d.seat, role: d.role });
-  if (d.act) return await act({ type: d.act });
+  if (d.act) return await act({ type: "act" });
   if ("card" in d) {
     const card = room.cards[Number(d.card)];
     return modal(
@@ -363,8 +365,8 @@ async function handleButton(b) {
     return closeModal();
   }
   if ("deckNew" in d) return showEditor(null);
-  if ("deckAi" in d) return modal(aiDeckEditor()); 
-  
+  if ("deckAi" in d) return modal(aiDeckEditor());
+
   if (d.deckShare) {
     const share = d.shared === "1";
     await api("/" + d.deckShare + "/share", "POST", { shared: share });
@@ -372,7 +374,7 @@ async function handleButton(b) {
     notify(share ? "Колоду додано до спільних: її бачать усі гравці." : "Колоду прибрано зі спільних.");
     return;
   }
-  
+
   // Бібліотека колод інших гравців
   if ("deckLibrary" in d) {
     libraryQuery = "";
@@ -393,7 +395,7 @@ async function handleButton(b) {
     notify("Колоду додано до твоїх. Вона з’явилась на сторінці «Колоди».");
     return;
   }
-  
+
   if (d.deckEdit) return showEditor(decks.find((x) => x.id === d.deckEdit));
   if (d.deckView) {
     const deck = decks.find((x) => x.id === d.deckView);
@@ -482,7 +484,7 @@ document.addEventListener("submit", async (e) => {
         notify("Колоду створено. Вона з’явилася в списку.");
         break;
       }
-      
+
       // Пошук у бібліотеці колод інших гравців
       case "library-form": {
         libraryQuery = values.q.trim();
@@ -490,7 +492,6 @@ document.addEventListener("submit", async (e) => {
         render();
         break;
       }
-     
     }
   } catch (error) {
     notify(error.message);
