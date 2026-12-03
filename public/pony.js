@@ -1,10 +1,7 @@
-
 const PONY_SRC = "/art/pony.png"; // шлях до зображення
 const HIDE_AFTER_MS = 3800; // скільки поні лишається на екрані
 const SAY_DELAY_MS = 450; // затримка перед хмаринкою з реплікою
-const BRAND_TEXT = "Еквестрія"; 
-const NAV_TEXTS = ["Грати", "Колоди", "Правила"]; 
-const HEADER_MAX_BOTTOM = 90; 
+const HEADER_MAX_BOTTOM = 90;
 
 // Репліки поні; можна додавати нові
 const LINES = [
@@ -32,16 +29,19 @@ const SPARKS = [
 let scene, bubble, hideTimer, sayTimer, lastLine = -1;
 let broken = false;
 
-
 function isBrandClick(target) {
-  let el = target;
-  for (let depth = 0; el && depth < 6; depth++, el = el.parentElement) {
-    const text = el.textContent || "";
-    if (!text.includes(BRAND_TEXT)) continue;
-    if (NAV_TEXTS.some((word) => text.includes(word))) return false;
-    return el.getBoundingClientRect().bottom <= HEADER_MAX_BOTTOM;
-  }
-  return false;
+  if (!(target instanceof Element)) return false;
+  const brand = target.closest(".brand");
+  if (!brand) return false;
+  if (brand.getBoundingClientRect().bottom > HEADER_MAX_BOTTOM) return false;
+  return document.documentElement.dataset.world !== "hogwarts";
+}
+
+function hidePony() {
+  clearTimeout(hideTimer);
+  clearTimeout(sayTimer);
+  bubble?.classList.remove("say");
+  scene?.classList.remove("show");
 }
 
 const STYLES = `
@@ -112,7 +112,7 @@ function createScene() {
   img.draggable = false;
   img.addEventListener("error", () => {
     broken = true;
-    root.classList.remove("show");
+    hidePony();
     console.warn("Поняшка: не знайдено картинку " + PONY_SRC + ". Поклади файл у public/art/pony.png");
   });
   root.append(img);
@@ -137,7 +137,7 @@ function pickLine() {
 function sayLine() {
   bubble.classList.remove("say");
   bubble.textContent = pickLine();
-  void bubble.offsetWidth; 
+  void bubble.offsetWidth;
   bubble.classList.add("say");
 }
 
@@ -147,27 +147,26 @@ function showPony() {
   clearTimeout(hideTimer);
   clearTimeout(sayTimer);
   if (!scene.classList.contains("show")) {
-    void scene.offsetWidth; // примусовий reflow, щоб анімація появи запустилася
+    void scene.offsetWidth;
     scene.classList.add("show");
-    sayTimer = setTimeout(sayLine, SAY_DELAY_MS); // хмаринка з'являється, коли поні вже повністю виїхала
+    sayTimer = setTimeout(sayLine, SAY_DELAY_MS);
   } else {
-    sayLine(); // повторний клік: нова репліка, і таймер приховування починається спочатку
+    sayLine();
   }
-  hideTimer = setTimeout(() => {
-    bubble.classList.remove("say");
-    scene.classList.remove("show");
-  }, HIDE_AFTER_MS);
+  hideTimer = setTimeout(hidePony, HIDE_AFTER_MS);
 }
 
 document.addEventListener("click", (e) => {
-  if (isBrandClick(e.target)) showPony();
+  if (isBrandClick(e.target)) {
+    showPony();
+    return;
+  }
+  if (e.target instanceof Element && e.target.closest("[data-world='hogwarts']")) {
+    hidePony();
+  }
 });
 
-// Зображення (~300 КБ) завантажуємо не при кожному відкритті сторінки, а лише тоді, коли поні
-// справді може знадобитися: коли курсор або палець торкається логотипа в Еквестрії.
-// Сцена при цьому лишається прихованою; у Гоґвортсі поні немає, тож там нічого не вантажиться.
 document.addEventListener("pointerover", (e) => {
   if (scene || broken || document.documentElement.dataset.world === "hogwarts") return;
   if (e.target instanceof Element && e.target.closest(".brand")) scene = createScene();
 });
-
