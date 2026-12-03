@@ -1,0 +1,278 @@
+
+html[data-world="rezero"] {
+  --bg: #121024;
+  --panel: #1f1b36;
+  --border: #3d3561;
+  --text: #f7f3ff;
+  --muted: #c7bfe0;
+  --faint: #a69bc4;
+  --gold: #f5cf8c;
+  --accent: #9fd8ff;
+  --sun: #ff9eb5;
+  --moon: #98d2ff;
+}
+
+
+html[data-world="rezero"] body {
+  background:
+    radial-gradient(ellipse at 35% -15%, #382559 0%, transparent 58%),
+    radial-gradient(ellipse at 82% 10%, #1d3b5c 0%, transparent 50%),
+    var(--bg);
+}
+
+html[data-world="rezero"] .topbar {
+  background: #16132b;
+  border-color: #362e57;
+}
+
+html[data-world="rezero"] .brand span {
+  color: #f6e7cb;
+}
+
+html[data-world="rezero"] nav button[aria-current="page"] {
+  background: #2f274e;
+  color: #ffe3f0;
+}
+
+
+html[data-world="rezero"] .hero {
+  background: #221936;
+  border-color: #634d8c;
+  border-radius: 22px;
+}
+
+html[data-world="rezero"] .hero-picture {
+  background: url("/art/rezero-hero.webp") no-repeat center top / 100% auto;
+}
+
+html[data-world="rezero"] .hero::before {
+  background: linear-gradient(
+    0deg,
+    #1e1530 4%,
+    rgba(30, 21, 48, 0.98) 18%,
+    rgba(34, 25, 54, 0.72) 40%,
+    transparent 68%
+  );
+}
+
+html[data-world="rezero"] .hero h1 {
+  color: #fff5f8;
+  text-shadow: 0 2px 14px #140c2499;
+}
+
+html[data-world="rezero"] .hero h1 em {
+  color: #f5cf8c;
+}
+
+html[data-world="rezero"] .hero-copy p {
+  color: #ede4fa;
+}
+
+html[data-world="rezero"] .entry {
+  background: linear-gradient(150deg, #2b2247, #1c1831 62%);
+}
+
+html[data-world="rezero"] .switch,
+html[data-world="rezero"] :is(input, select, textarea) {
+  background: #151226;
+  border-color: #493f73;
+  color: var(--text);
+}
+
+html[data-world="rezero"] .switch .selected {
+  background: #3d3163;
+  color: #fff2f8;
+}
+
+html[data-world="rezero"] .primary {
+  background: #f0c987;
+  border-color: #fae0ae;
+  color: #261b36;
+}
+
+html[data-world="rezero"] .primary:hover:not(:disabled) {
+  background: #f8d89e;
+}
+
+html[data-world="rezero"] .secondary {
+  background: #2b2444;
+  border-color: #53467d;
+  color: #f4efff;
+}
+
+html[data-world="rezero"] .secondary:hover:not(:disabled) {
+  background: #3c325e;
+}
+
+html[data-world="rezero"] .board.can-guess .tile:not(:disabled) {
+  border-color: #9fd8ff;
+  box-shadow:
+    0 0 0 1px #9fd8ff44,
+    0 4px 16px #6ec6ff29;
+}
+
+/* Проявлення картки у світі Re:Zero (синхронізується через від'ємний --fx-delay) */
+html[data-world="rezero"] .tile.rezero-seal {
+  animation: rezero-card 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--fx-delay, 0ms);
+}
+
+html[data-world="rezero"] .tile.rezero-seal::before {
+  content: attr(data-face);
+  white-space: pre-line;
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border-radius: inherit;
+  border: 1px solid #574a82;
+  background: linear-gradient(145deg, #272140, #1b172e);
+  color: #efeaff;
+  font-weight: 750;
+  line-height: 1.35;
+  animation: rezero-cover 0.7s ease-in-out both;
+  animation-delay: var(--fx-delay, 0ms);
+}
+
+html[data-world="rezero"] .board.captain-view .tile.rezero-seal::before {
+  display: none;
+}
+
+/* Підсвічування небезпечної карти («Повернення через смерть») */
+html[data-world="rezero"] .tile.discord.rezero-seal {
+  z-index: 4;
+  animation-name: rezero-card, rezero-danger-glow;
+  animation-duration: 0.7s, 1.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out;
+  animation-fill-mode: both, both;
+  animation-delay: var(--fx-delay, 0ms), calc(var(--fx-delay, 0ms) + 550ms);
+}
+
+/* Серпанок «Поцілунку Відьми» (.witch-kiss) поверх дошки при небезпечній карті */
+html[data-world="rezero"] .witch-kiss::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 45%, #ff2a6d4d, transparent 66%),
+    radial-gradient(ellipse at 25% 80%, #8c2bff3d, transparent 60%);
+  animation: witch-mist 2s ease-in-out both;
+  animation-delay: var(--fx-delay, 0ms);
+}
+
+/* Спалах і тривожний банер у стилі Re:Zero */
+html[data-world="rezero"] #flash {
+  background: radial-gradient(circle at 50% 45%, #ff2e6d66, #280a26d4 72%);
+}
+
+html[data-world="rezero"] #banner[data-tone="danger"] {
+  border-color: #ff6b9d;
+  background: linear-gradient(145deg, #4b1433f7, #1d0c24f7);
+  box-shadow:
+    0 18px 60px #07030ecc,
+    0 0 60px #ff2e6d66;
+}
+
+html[data-world="rezero"] #banner[data-tone="danger"] b {
+  color: #ffd6e6;
+}
+
+/* Узгодження кольорів сцени та репліки Рем у темі Re:Zero */
+html[data-world="rezero"] .rem-scene {
+  z-index: 2147482950;
+}
+
+html[data-world="rezero"] .rem-bubble {
+  border-color: #8cc2ff;
+  background: #f0f7ff;
+  color: #141c30;
+}
+
+html[data-world="rezero"] .rem-bubble::after {
+  border-color: #8cc2ff;
+  background: #f0f7ff;
+}
+
+@keyframes rezero-card {
+  0% {
+    transform: scale(0.95);
+    filter: brightness(0.8);
+  }
+  55% {
+    transform: scale(1.03);
+    filter: brightness(1.18);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+@keyframes rezero-cover {
+  0%,
+  35% {
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+@keyframes rezero-danger-glow {
+  0% {
+    box-shadow: 0 0 0 0 #ff2e6d00;
+  }
+  20% {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 4px #ff4d88,
+      0 0 48px 14px #ff2e6d99;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 #ff2e6d00;
+  }
+}
+
+@keyframes witch-mist {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Адаптація обкладинки для планшетів і мобільних екранів */
+@media (max-width: 950px) {
+  html[data-world="rezero"] .hero-picture {
+    background-size: auto 76%;
+    background-position: center top;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-world="rezero"] .hero-picture {
+    background-size: 100% auto;
+  }
+}
+
+/* Вимкнення анімацій при prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html[data-world="rezero"] .tile.rezero-seal {
+    animation: none;
+  }
+  html[data-world="rezero"] .tile.rezero-seal::before,
+  html[data-world="rezero"] .witch-kiss::after {
+    display: none;
+  }
+}
