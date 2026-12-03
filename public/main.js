@@ -544,4 +544,4 @@ loadDecks().catch((error) => notify(error.message));
 socket.connect();
 ```[cite: 2]
 
-Если UI всё равно не появится, напиши, какая именно ошибка отображается в **Console** (`F12`).
+
