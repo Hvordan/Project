@@ -194,20 +194,83 @@ html[data-world="rezero"] #banner[data-tone="danger"] b {
   color: #ffd6e6;
 }
 
-/* Узгодження кольорів сцени та репліки Рем у темі Re:Zero */
+/* Принудительное скрытие пони и её диалогов, если мы в мире rezero */
+html[data-world="rezero"] .pony-scene,
+html[data-world="rezero"] .pony,
+html[data-world="rezero"] .pony-bubble,
+html[data-world="rezero"] [class*="pony"] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Показ и позиционирование Рем */
 html[data-world="rezero"] .rem-scene {
+  display: block !important;
+  position: fixed;
+  right: 0;
+  bottom: 0;
   z-index: 2147482950;
+  pointer-events: none;
+}
+
+html[data-world="rezero"] .rem-scene * {
+  pointer-events: auto;
+}
+
+/* Спрайт Рем, выглядывающий с правого края */
+html[data-world="rezero"] .rem-character {
+  width: 280px;
+  height: 280px;
+  background: url("/art/rem.png") no-repeat right bottom / contain;
+  position: absolute;
+  right: -40px;
+  bottom: -20px;
+  transition: transform 0.3s ease-out;
+}
+
+html[data-world="rezero"] .rem-scene:hover .rem-character {
+  transform: translateX(-10px) translateY(-5px);
 }
 
 html[data-world="rezero"] .rem-bubble {
-  border-color: #8cc2ff;
+  position: absolute;
+  right: 210px;
+  bottom: 90px;
+  width: 260px;
+  padding: 12px 16px;
+  border: 2px solid #8cc2ff;
+  border-radius: 16px;
   background: #f0f7ff;
   color: #141c30;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  animation: rem-bubble-fade 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
 
 html[data-world="rezero"] .rem-bubble::after {
-  border-color: #8cc2ff;
+  content: "";
+  position: absolute;
+  right: -10px;
+  bottom: 20px;
+  width: 16px;
+  height: 16px;
   background: #f0f7ff;
+  border-right: 2px solid #8cc2ff;
+  border-bottom: 2px solid #8cc2ff;
+  transform: rotate(-45deg);
+}
+
+@keyframes rem-bubble-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
 }
 
 @keyframes rezero-card {
@@ -271,11 +334,19 @@ html[data-world="rezero"] .rem-bubble::after {
     background-size: auto 76%;
     background-position: center top;
   }
+  html[data-world="rezero"] .rem-bubble {
+    right: auto;
+    left: -280px;
+    bottom: 40px;
+  }
 }
 
 @media (max-width: 720px) {
   html[data-world="rezero"] .hero-picture {
     background-size: 100% auto;
+  }
+  html[data-world="rezero"] .rem-scene {
+    display: none !important; /* скрываем на совсем маленьких экранах */
   }
 }
 
