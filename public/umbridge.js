@@ -1,16 +1,18 @@
+// Модуль появления Долорес Амбридж по клику на логотип в своем мире
 const UMBRIDGE_SRC = "/art/umbridge.png";
 const HIDE_AFTER_MS = 4200;
 const SAY_DELAY_MS = 400;
+const HEADER_MAX_BOTTOM = 90;
 
 const LINES = [
-  "Кхм-кхм... Вважаю, Міністерство має втрутитися в цей мозковий штурм.",
-  "Дозвольте нагадати, що дисципліна та правила - основа будь-якої гри.",
-  "Яка чарівна спроба зобразити командну роботу, дорогі мої.",
-  "Я уважно стежу за кожним вашим ходом. Не розчаруйте Міністерство.",
-  "Хм... Досить примітивна асоціація. Втім, чого ще чекати без нагляду?",
-  "Боюсь, за таку некомпетентність мені доведеться призначити вам відпрацювання.",
-  "Сподіваюся, ваша підказка не порушує Декрет про освіту?",
-  "Порядок має бути у всьому - особливо на ігровому полі.",
+  "Кхм-кхм... Полагаю, Министерство должно вмешаться в этот мозговой штурм.",
+  "Позвольте напомнить, что дисциплина и правила — основа любой игры.",
+  "Какая очаровательная попытка изобразить командную работу, дорогие мои.",
+  "Я внимательно слежу за каждым вашим ходом. Не разочаруйте Министерство.",
+  "Хм... Довольно примитивная ассоциация. Впрочем, чего ещё ожидать без надзора?",
+  "Боюсь, за такую некомпетентность мне придётся назначить вам отработку.",
+  "Надеюсь, ваша подсказка не противоречит Декрету об образовании?",
+  "Порядок должен быть во всём — особенно на игровом поле.",
 ];
 
 const STYLES = `
@@ -39,6 +41,24 @@ const STYLES = `
 }`;
 
 let scene, bubble, hideTimer, sayTimer, lastLine = -1;
+let broken = false;
+
+// Проверяем клик по .brand только когда активен мир «Гоґвортс»
+function isHogwartsBrandClick(target) {
+  if (!(target instanceof Element)) return false;
+  const brand = target.closest(".brand");
+  if (!brand) return false;
+  if (brand.getBoundingClientRect().bottom > HEADER_MAX_BOTTOM) return false;
+  return document.documentElement.dataset.world === "hogwarts";
+}
+
+// Скрываем Амбридж (используется по таймеру и при переключении мира)
+function hideUmbridge() {
+  clearTimeout(hideTimer);
+  clearTimeout(sayTimer);
+  bubble?.classList.remove("say");
+  scene?.classList.remove("show");
+}
 
 function createScene() {
   const style = document.createElement("style");
@@ -54,6 +74,11 @@ function createScene() {
   img.src = UMBRIDGE_SRC;
   img.alt = "";
   img.draggable = false;
+  img.addEventListener("error", () => {
+    broken = true;
+    hideUmbridge();
+    console.warn("Амбридж: не знайдено картинку " + UMBRIDGE_SRC);
+  });
   root.append(img);
 
   bubble = document.createElement("div");
@@ -82,6 +107,7 @@ function sayLine(customLines) {
 }
 
 export function showUmbridge(customLines) {
+  if (broken) return;
   if (!scene) scene = createScene();
   clearTimeout(hideTimer);
   clearTimeout(sayTimer);
@@ -94,14 +120,16 @@ export function showUmbridge(customLines) {
     sayLine(customLines);
   }
 
-  hideTimer = setTimeout(() => {
-    bubble.classList.remove("say");
-    scene.classList.remove("show");
-  }, HIDE_AFTER_MS);
+  hideTimer = setTimeout(hideUmbridge, HIDE_AFTER_MS);
 }
 
+// Выезд при клике на логотип в Хогвартсе + скрытие при переключении в другой мир
 document.addEventListener("click", (e) => {
-  if (e.target instanceof Element && e.target.closest("[data-umbridge]")) {
+  if (isHogwartsBrandClick(e.target)) {
     showUmbridge();
+    return;
+  }
+  if (e.target instanceof Element && e.target.closest("[data-world]") && !e.target.closest("[data-world='hogwarts']")) {
+    hideUmbridge();
   }
 });
