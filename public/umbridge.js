@@ -1,7 +1,7 @@
-// Модуль появления Долорес Амбридж по клику на логотип в своем мире
+// Модуль появления Долорес Амбридж по клику на логотип 
 const UMBRIDGE_SRC = "/art/umbridge.png";
 const HIDE_AFTER_MS = 4200;
-const SAY_DELAY_MS = 400;
+const SAY_DELAY_MS = 420;
 const HEADER_MAX_BOTTOM = 90;
 
 const LINES = [
@@ -15,35 +15,43 @@ const LINES = [
   "Порядок должен быть во всём — особенно на игровом поле.",
 ];
 
+// она чуть ниже и кивает
 const STYLES = `
-.umbridge-scene{position:fixed;right:12px;bottom:0;z-index:2147482900;pointer-events:none;
-  user-select:none;-webkit-user-select:none;height:min(40vh,320px);aspect-ratio:1/1;
-  visibility:hidden;transform:translate(15%,110%);transform-origin:100% 100%;
+.umbridge-scene{position:fixed;right:16px;bottom:-42px;z-index:2147482900;pointer-events:none;
+  user-select:none;-webkit-user-select:none;height:min(33vh,260px);aspect-ratio:1/1;
+  visibility:hidden;transform:translate(12%,115%) rotate(-6deg);transform-origin:85% 100%;
   transition:transform .55s cubic-bezier(.22,1.2,.36,1),visibility 0s .55s}
-.umbridge-scene.show{visibility:visible;transform:translate(0,0);
-  transition:transform .55s cubic-bezier(.22,1.2,.36,1),visibility 0s 0s}
+.umbridge-scene.show{visibility:visible;transform:translate(0,14%) rotate(0deg);
+  transition:transform .55s cubic-bezier(.22,1.2,.36,1),visibility 0s 0s;
+  animation:umbridge-bob 2.2s ease-in-out .55s infinite}
 .umbridge-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
-.umbridge-bubble{position:absolute;right:86%;bottom:38%;width:max-content;
+.umbridge-bubble{position:absolute;right:82%;bottom:44%;width:max-content;
   max-width:min(260px,calc(100vw - 100% - 24px));padding:11px 15px;background:#fff4fa;
   color:#2d1220;border:2px solid #e05a98;border-radius:16px;
   box-shadow:0 8px 22px rgba(0,0,0,.4);font-family:inherit;font-weight:650;
-  font-size:14.5px;line-height:1.35;opacity:0;transform:scale(.5) translateY(8px);
-  transform-origin:100% 100%;transition:opacity .2s,transform .32s cubic-bezier(.2,1.4,.4,1)}
+  font-size:14.5px;line-height:1.35;opacity:0;transform:translateX(14px) scale(.85);
+  transform-origin:100% 60%;transition:opacity .22s ease,transform .35s cubic-bezier(.2,1.4,.4,1)}
 .umbridge-bubble::after{content:"";position:absolute;right:-8px;bottom:16px;width:12px;height:12px;
   background:#fff4fa;border:2px solid #e05a98;border-left:0;border-bottom:0;transform:rotate(45deg)}
-.umbridge-bubble.say{opacity:1;transform:none}
-@media (max-width:520px){.umbridge-scene{height:min(32vh,240px)}}
+.umbridge-bubble.say{opacity:1;transform:translateX(0) scale(1)}
+@keyframes umbridge-bob{
+  0%,100%{transform:translate(0,14%) rotate(0deg)}
+  50%{transform:translate(0,18%) rotate(-2.5deg)}
+}
+@media (max-width:520px){
+  .umbridge-scene{height:min(27vh,205px);bottom:-34px}
+  .umbridge-bubble{bottom:46%;max-width:min(210px,calc(100vw - 100% - 16px));font-size:13.5px}
+}
 @media (prefers-reduced-motion: reduce){
-  .umbridge-scene{transform:none;opacity:0;transition:opacity .2s,visibility 0s .2s}
-  .umbridge-scene.show{opacity:1;transition:opacity .2s,visibility 0s 0s}
+  .umbridge-scene{transform:translate(0,14%);opacity:0;animation:none;transition:opacity .2s,visibility 0s .2s}
+  .umbridge-scene.show{opacity:1;transform:translate(0,14%);animation:none;transition:opacity .2s,visibility 0s 0s}
   .umbridge-bubble{transform:none;transition:none}
 }`;
 
 let scene, bubble, hideTimer, sayTimer, lastLine = -1;
 let broken = false;
 
-// Проверяем клик по .brand только когда активен мир «Гоґвортс»
 function isHogwartsBrandClick(target) {
   if (!(target instanceof Element)) return false;
   const brand = target.closest(".brand");
@@ -52,7 +60,6 @@ function isHogwartsBrandClick(target) {
   return document.documentElement.dataset.world === "hogwarts";
 }
 
-// Скрываем Амбридж (используется по таймеру и при переключении мира)
 function hideUmbridge() {
   clearTimeout(hideTimer);
   clearTimeout(sayTimer);
@@ -123,7 +130,6 @@ export function showUmbridge(customLines) {
   hideTimer = setTimeout(hideUmbridge, HIDE_AFTER_MS);
 }
 
-// Выезд при клике на логотип в Хогвартсе + скрытие при переключении в другой мир
 document.addEventListener("click", (e) => {
   if (isHogwartsBrandClick(e.target)) {
     showUmbridge();
