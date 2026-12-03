@@ -49,7 +49,7 @@ function focusKey(el) {
 function rememberEntry() {
   const form = $("#entry-form");
   if (form) {
-    nick = form.elements.name.value;
+    nick = form.elements.name?.value ?? nick;
     if (form.elements.code) code = form.elements.code.value;
   }
 }
@@ -79,9 +79,11 @@ function render() {
     brandImg.setAttribute("src", icon);
   }
   for (const side of ["sun", "moon"]) {
-    const house = houses[room?.houses?.[side] || defaultHouses[side]];
-    root.style.setProperty("--house-" + side, house.color);
-    root.style.setProperty("--ink-" + side, house.ink);
+    const house = houses[room?.houses?.[side] || defaultHouses[side]] || houses[defaultHouses[side]];
+    if (house) {
+      root.style.setProperty("--house-" + side, house.color);
+      root.style.setProperty("--ink-" + side, house.ink);
+    }
   }
   const visibleDecks = decks.filter((deck) => !deck.world || deck.world === worldId);
   const context = [page, worldId, room?.code, room?.stage, room?.turn?.id, mode].join("|");
@@ -264,7 +266,7 @@ socket.on("connect_error", () => {
 socket.on("state", (state) => {
   if (
     room &&
-    (room.stage !== state.stage || room.turn?.id !== state.turn?.id) &&
+    (room.stage !== state?.stage || room.turn?.id !== state?.turn?.id) &&
     $("#modal")?.open &&
     $("#modal-content")?.querySelector("[data-turn-id],#magic-form")
   )
@@ -273,7 +275,7 @@ socket.on("state", (state) => {
   const events = effects.diff(room, state);
   effects.prepare(events);
   room = state;
-  clockOffset = state.serverNow - Date.now();
+  clockOffset = (state?.serverNow ?? Date.now()) - Date.now();
   render();
   effects.handle(events, state);
 });
@@ -347,12 +349,12 @@ async function handleButton(b) {
   }
   if ("copy" in d) {
     try {
-      await navigator.clipboard.writeText(room.code);
+      await navigator.clipboard.writeText(room?.code || "");
       notify("Код скопійовано.");
     } catch {
       modal(
         '<h2>Код кімнати</h2><p class="big-code">' +
-          esc(room.code) +
+          esc(room?.code || "") +
           "</p><p>Передай друзям цей код і адресу гри.</p>",
       );
     }
@@ -360,7 +362,7 @@ async function handleButton(b) {
   }
   if ("leave" in d)
     return modal(
-      `<h2>Покинути кімнату?</h2><p>${room.stage === "playing" ? "Якщо учасник команди вийде, партія повернеться до лобі. Для короткої перерви можна просто оновити вкладку." : "Твоє місце в кімнаті звільниться."}</p><div class="row"><button class="secondary" data-close>Залишитися</button><button class="primary" data-exit>Вийти</button></div>`,
+      `<h2>Покинути кімнату?</h2><p>${room?.stage === "playing" ? "Якщо учасник команди вийде, партія повернеться до лобі. Для короткої перерви можна просто оновити вкладку." : "Твоє місце в кімнаті звільниться."}</p><div class="row"><button class="secondary" data-close>Залишитися</button><button class="primary" data-exit>Вийти</button></div>`,
     );
   if ("exit" in d) {
     await act({ type: "leave" });
@@ -369,9 +371,10 @@ async function handleButton(b) {
   if (d.seat) return await act({ type: "seat", team: d.seat, role: d.role });
   if (d.act) return await act({ type: "act" });
   if ("card" in d) {
-    const card = room.cards[Number(d.card)];
+    const card = room?.cards?.[Number(d.card)];
+    if (!card) return;
     return modal(
-      `<h2>Відкрити картку?</h2><div class="chosen-card"><span>${esc(card.icon)}</span><b>${esc(card.word)}</b></div><div class="row"><button class="secondary" data-close>Скасувати</button><button class="primary" data-guess="${d.card}" data-turn-id="${room.turn.id}">Відкрити</button></div>`,
+      `<h2>Відкрити картку?</h2><div class="chosen-card"><span>${esc(card.icon)}</span><b>${esc(card.word)}</b></div><div class="row"><button class="secondary" data-close>Скасувати</button><button class="primary" data-guess="${d.card}" data-turn-id="${room?.turn?.id ?? ""}">Відкрити</button></div>`,
     );
   }
   if ("guess" in d) {
@@ -379,13 +382,13 @@ async function handleButton(b) {
     return closeModal();
   }
   if ("magic" in d) {
-    const you = room.players.find((p) => p.id === room.you);
-    if (room.powers[you.team] === "twilight")
+    const you = room?.players?.find((p) => p.id === room.you);
+    if (you && room?.powers?.[you.team] === "twilight")
       return modal(
-        `<h2>${roomStyle(room).world.spells.twilight}</h2><form id="magic-form" data-turn-id="${room.turn.id}"><label>Додаткове слово-підказка<input name="word" required maxlength="32" autofocus></label><button class="primary">Застосувати магію</button></form>`,
+        `<h2>${roomStyle(room).world.spells.twilight}</h2><form id="magic-form" data-turn-id="${room?.turn?.id ?? ""}"><label>Додаткове слово-підказка<input name="word" required maxlength="32" autofocus></label><button class="primary">Застосувати магію</button></form>`,
       );
     return modal(
-      `<h2>${roomStyle(room).world.spells.fluttershy}</h2><p>Відкрити одну випадкову нейтральну картку? Ця здібність доступна раз за партію.</p><button class="primary" data-flutter data-turn-id="${room.turn.id}">Відкрити нейтральну</button>`,
+      `<h2>${roomStyle(room).world.spells.fluttershy}</h2><p>Відкрити одну випадкову нейтральну картку? Ця здібність доступна раз за партію.</p><button class="primary" data-flutter data-turn-id="${room?.turn?.id ?? ""}">Відкрити нейтральну</button>`,
     );
   }
   if ("flutter" in d) {
@@ -410,7 +413,8 @@ async function handleButton(b) {
     return navigate("library");
   }
   if (d.libraryView) {
-    const deck = library.find((x) => x.id === d.libraryView);
+    const deck = library.find((x) => x?.id === d.libraryView);
+    if (!deck) return;
     return modal(
       `<h2>${esc(deck.title)}</h2><p>${deck.words.length} карток</p><div class="chips">${deck.words.map((w) => "<span>" + esc(w.icon) + " " + esc(w.word) + "</span>").join("")}</div>`,
     );
@@ -424,9 +428,10 @@ async function handleButton(b) {
     return;
   }
 
-  if (d.deckEdit) return showEditor(decks.find((x) => x.id === d.deckEdit));
+  if (d.deckEdit) return showEditor(decks.find((x) => x?.id === d.deckEdit));
   if (d.deckView) {
-    const deck = decks.find((x) => x.id === d.deckView);
+    const deck = decks.find((x) => x?.id === d.deckView);
+    if (!deck) return;
     return modal(
       `<h2>${esc(deck.title)}</h2><p>${deck.words.length} карток</p><div class="chips">${deck.words.map((w) => "<span>" + esc(w.icon) + " " + esc(w.word) + "</span>").join("")}</div>`,
     );
@@ -459,8 +464,8 @@ document.addEventListener("submit", async (e) => {
   try {
     switch (form.id) {
       case "entry-form": {
-        nick = values.name.trim();
-        code = (values.code || "").trim().toUpperCase();
+        nick = String(values.name || "").trim();
+        code = String(values.code || "").trim().toUpperCase();
         const result = await emit(mode === "create" ? "createRoom" : "joinRoom", {
           name: nick,
           world: selectedWorld,
@@ -468,7 +473,9 @@ document.addEventListener("submit", async (e) => {
           key,
         });
         localStorage.setItem(savedName, nick);
-        sessionStorage.setItem(savedRoom, JSON.stringify({ code: result.code, token: result.token }));
+        if (result?.code) {
+          sessionStorage.setItem(savedRoom, JSON.stringify({ code: result.code, token: result.token }));
+        }
         break;
       }
       case "settings-form":
@@ -476,7 +483,7 @@ document.addEventListener("submit", async (e) => {
           type: "settings",
           deckId: values.deckId,
           seconds: Number(values.seconds),
-          ...(room.world === "hogwarts"
+          ...(room?.world === "hogwarts"
             ? { houses: { sun: values.sunHouse, moon: values.moonHouse }, mischief: values.mischief === "on" }
             : {}),
         });
@@ -487,7 +494,9 @@ document.addEventListener("submit", async (e) => {
         await act({ type: "chat", text: values.text });
         if ($("#chat-form")) {
           $("#chat-form").reset();
-          delete $("#chat-form").elements.text.dataset.edited;
+          if ($("#chat-form").elements.text) {
+            delete $("#chat-form").elements.text.dataset.edited;
+          }
         }
         break;
       case "clue-form":
@@ -501,7 +510,7 @@ document.addEventListener("submit", async (e) => {
         const id = form.dataset.id;
         await api(id ? "/" + id : "", id ? "PUT" : "POST", {
           title: values.title,
-          words: values.words
+          words: String(values.words || "")
             .split(/\r?\n/u)
             .map((w) => w.trim())
             .filter(Boolean),
@@ -522,7 +531,7 @@ document.addEventListener("submit", async (e) => {
 
       // Пошук у бібліотеці колод інших гравців
       case "library-form": {
-        libraryQuery = values.q.trim();
+        libraryQuery = String(values.q || "").trim();
         library = await api("/library?q=" + encodeURIComponent(libraryQuery));
         render();
         break;
