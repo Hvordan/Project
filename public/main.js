@@ -33,6 +33,7 @@ let renderedContext = "",
   online = false,
   clockOffset = 0,
   stickChat = false;
+
 // Стабільний селектор для елемента у фокусі, щоб повернути фокус після перемальовування.
 // Працює для полів форм, елементів з id і кнопок з data-атрибутами (картки, ролі, дії).
 function focusKey(el) {
@@ -44,6 +45,7 @@ function focusKey(el) {
   const attr = (k) => "data-" + k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
   return el.tagName.toLowerCase() + data.map(([k, v]) => `[${attr(k)}="${CSS.escape(v)}"]`).join("");
 }
+
 function rememberEntry() {
   const form = $("#entry-form");
   if (form) {
@@ -51,7 +53,9 @@ function rememberEntry() {
     if (form.elements.code) code = form.elements.code.value;
   }
 }
+
 function render() {
+  if (!app) return;
   rememberEntry();
   // Підтримка третього світу rezero поруч із hogwarts та equestria
   const worldId = room?.world || selectedWorld;
@@ -59,15 +63,20 @@ function render() {
   const root = document.documentElement;
   root.dataset.world = worldId;
   document.title = "Таємні знаки " + world.genitive;
-  $(".brand span").textContent = world.title;
-  $(".brand").setAttribute("aria-label", world.title + " — грати");
+  const brandLabel = $(".brand span");
+  if (brandLabel) brandLabel.textContent = world.title;
+  const brandLink = $(".brand");
+  if (brandLink) brandLink.setAttribute("aria-label", world.title + " — грати");
   const icon = worldId === "hogwarts" ? "/art/castle-seal.png" : "/art/sigil.svg";
   const favicon = document.querySelector('link[rel="icon"]');
-  if (favicon.getAttribute("href") !== icon) {
+  const brandImg = $(".brand img");
+  if (favicon && favicon.getAttribute("href") !== icon) {
     // Тип іконки має відповідати файлу: PNG для Гоґвортсу, SVG для Еквестрії й Re:Zero.
     favicon.setAttribute("type", icon.endsWith(".svg") ? "image/svg+xml" : "image/png");
     favicon.setAttribute("href", icon);
-    $(".brand img").setAttribute("src", icon);
+  }
+  if (brandImg && brandImg.getAttribute("src") !== icon) {
+    brandImg.setAttribute("src", icon);
   }
   for (const side of ["sun", "moon"]) {
     const house = houses[room?.houses?.[side] || defaultHouses[side]];
@@ -135,6 +144,7 @@ function render() {
   effects.decorate(app);
   tick();
 }
+
 function tick() {
   const now = Date.now() + clockOffset;
   for (const clue of document.querySelectorAll("[data-fades-at]")) {
@@ -155,7 +165,9 @@ function tick() {
   }
   if (room.stage === "playing") effects.countdown(clocks, ms, room);
 }
+
 setInterval(tick, 300);
+
 function emit(event, data) {
   if (!socket.connected) return Promise.reject(new Error("Немає з’єднання із сервером."));
   return new Promise((resolve, reject) =>
@@ -166,6 +178,7 @@ function emit(event, data) {
     }),
   );
 }
+
 const act = (data) => emit("action", { turnId: room?.turn?.id, ...data });
 
 async function api(path, method = "GET", body) {
@@ -179,26 +192,31 @@ async function api(path, method = "GET", body) {
     throw new Error(result?.error || "Сервер тимчасово недоступний. Спробуй за хвилину.");
   return result;
 }
+
 async function loadDecks() {
   decks = await api("");
   render();
 }
+
 function navigate(next) {
   page = next;
   render();
   window.scrollTo({ top: 0 });
-  app.focus({ preventScroll: true });
+  app?.focus({ preventScroll: true });
 }
+
 function updateCount() {
   const field = $("#deck-form")?.elements.words;
-  if (field)
+  if (field && $("#word-count"))
     $("#word-count").textContent =
       "Карток: " + field.value.split(/\r?\n/u).filter((w) => w.trim()).length;
 }
+
 function showEditor(deck) {
   modal(deckEditor(deck));
   updateCount();
 }
+
 function forget() {
   voice.leave();
   effects.reset();
@@ -208,6 +226,7 @@ function forget() {
   closeModal();
   render();
 }
+
 socket.on("connect", async () => {
   online = true;
   const saved = sessionStorage.getItem(savedRoom);
@@ -230,21 +249,24 @@ socket.on("connect", async () => {
   }
   render();
 });
+
 socket.on("disconnect", () => {
   voice.leave();
   online = false;
   render();
 });
+
 socket.on("connect_error", () => {
   online = false;
   render();
 });
+
 socket.on("state", (state) => {
   if (
     room &&
     (room.stage !== state.stage || room.turn?.id !== state.turn?.id) &&
-    $("#modal").open &&
-    $("#modal-content").querySelector("[data-turn-id],#magic-form")
+    $("#modal")?.open &&
+    $("#modal-content")?.querySelector("[data-turn-id],#magic-form")
   )
     closeModal();
   // Ефекти порівнюють старий і новий стан: переворот, проявлення чи чорнильний слід, банери, фінал.
@@ -255,15 +277,18 @@ socket.on("state", (state) => {
   render();
   effects.handle(events, state);
 });
+
 socket.on("notice", notify);
 socket.on("replaced", () => {
   forget();
   notify("Твоє місце вже відкрито в іншій вкладці.");
 });
+
 document.addEventListener("input", (e) => {
   if (e.target.form) e.target.dataset.edited = "1";
   if (e.target.closest("#deck-form")) updateCount();
 });
+
 document.addEventListener("change", async (e) => {
   if (e.target.id === "power-select") {
     try {
@@ -274,12 +299,14 @@ document.addEventListener("change", async (e) => {
     }
   }
 });
+
 // Модалка закривається лише тоді, коли і натискання, і відпускання були на фоні.
 // Так виділення тексту, яке закінчилося за межами вікна, не закриває його.
 let backdropPress = false;
 document.addEventListener("pointerdown", (e) => {
   backdropPress = e.target === $("#modal");
 });
+
 document.addEventListener("click", async (e) => {
   if (e.target === $("#modal")) {
     if (backdropPress) closeModal();
@@ -297,6 +324,7 @@ document.addEventListener("click", async (e) => {
     b.removeAttribute("aria-busy");
   }
 });
+
 async function handleButton(b) {
   const d = b.dataset;
   if (d.world && !room && Object.hasOwn(worlds, d.world)) {
@@ -414,6 +442,7 @@ async function handleButton(b) {
     notify("Колоду видалено.");
   }
 }
+
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target;
@@ -443,8 +472,14 @@ document.addEventListener("submit", async (e) => {
         break;
       }
       case "settings-form":
-        await act({ type: "settings", deckId: values.deckId, seconds: Number(values.seconds),
-          ...(room.world === "hogwarts" ? { houses: { sun: values.sunHouse, moon: values.moonHouse }, mischief: values.mischief === "on" } : {}) });
+        await act({
+          type: "settings",
+          deckId: values.deckId,
+          seconds: Number(values.seconds),
+          ...(room.world === "hogwarts"
+            ? { houses: { sun: values.sunHouse, moon: values.moonHouse }, mischief: values.mischief === "on" }
+            : {}),
+        });
         notify("Налаштування збережено.");
         break;
       case "chat-form":
@@ -503,6 +538,10 @@ document.addEventListener("submit", async (e) => {
     }
   }
 });
+
 render();
 loadDecks().catch((error) => notify(error.message));
 socket.connect();
+```[cite: 2]
+
+Если UI всё равно не появится, напиши, какая именно ошибка отображается в **Console** (`F12`).
