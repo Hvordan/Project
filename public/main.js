@@ -542,5 +542,5 @@ document.addEventListener("submit", async (e) => {
 render();
 loadDecks().catch((error) => notify(error.message));
 socket.connect();
-```[cite: 2]
+
 
