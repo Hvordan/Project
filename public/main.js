@@ -1,7 +1,7 @@
-
 import { $, esc, notify, modal, closeModal, entryPage, rulesPage, decksPage, deckEditor, aiDeckEditor, libraryPage } from "./ui.js";
 import { lobbyPage, gamePage } from "./room.js";
 import "./pony.js";
+import "./umbridge.js"; //  подключение модуля Амбридж для мира Хогвартс
 import { worlds, houses, defaultHouses, roomStyle } from "./worlds.js";
 import { roomVoice } from "./voice.js";
 import * as effects from "./effects.js";
