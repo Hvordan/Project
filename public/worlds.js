@@ -18,15 +18,34 @@ export const worlds = {
     spells: { twilight: "Твайлайт", fluttershy: "Флаттершай" },
     symbols: { twilight: "✶", fluttershy: "❀" }, danger: "Дискорд",
   },
+  rezero: {
+    title: "Re:Zero", genitive: "Re:Zero", magic: "Магія духів і мана",
+    intro: "Дай точну підказку й тримайся обраного шляху. Остерігайся Повернення через смерть.",
+    spells: { twilight: "Пак", fluttershy: "Беатрис" },
+    symbols: { twilight: "❄", fluttershy: "✦" }, danger: "Повернення через смерть",
+  },
 };
 export function roomStyle(room) {
   const wizard = room.world === "hogwarts";
-  const world = wizard ? worlds.hogwarts : worlds.equestria;
+  const rezero = room.world === "rezero";
+  const world = worlds[room.world] || worlds.equestria;
   const first = houses[room.houses?.sun] || houses.gryffindor;
   const second = houses[room.houses?.moon] || houses.slytherin;
   return {
-    world, wizard,
-    names: { sun: wizard ? first.name : "Селестія", moon: wizard ? second.name : "Луна", neutral: "Нейтральна", discord: world.danger },
-    marks: { sun: wizard ? first.mark : "☀", moon: wizard ? second.mark : "☾", neutral: "◇", discord: wizard ? "☠" : "ϟ" },
+    world,
+    wizard,
+    rezero,
+    names: {
+      sun: wizard ? first.name : rezero ? "Луґніка" : "Селестія",
+      moon: wizard ? second.name : rezero ? "Відьми" : "Луна",
+      neutral: "Нейтральна",
+      discord: world.danger,
+    },
+    marks: {
+      sun: wizard ? first.mark : rezero ? "❄" : "☀",
+      moon: wizard ? second.mark : rezero ? "✦" : "☾",
+      neutral: "◇",
+      discord: wizard ? "☠" : rezero ? "↺" : "ϟ",
+    },
   };
 }
