@@ -48,30 +48,37 @@ export function modal(html) {
 }
 export const closeModal = () => $("#modal").close();
 export function entryPage(mode, nick, code, connected, worldId) {
-  const world = worlds[worldId];
+  const world = worlds[worldId] || worlds.equestria;
   const wizard = worldId === "hogwarts";
   const join = mode === "join";
+  const subtitle = join
+    ? "Введи код, який передав ведучий."
+    : wizard
+      ? "Запроси друзів на турнір двох факультетів."
+      : worldId === "rezero"
+        ? "Збери друзів і поведи команду крізь випробування Луґуніки."
+        : "Збери друзів і обери, за кого грати — Селестію чи Луну.";
   return `<div class="entry-grid">
     <section class="hero"><div class="hero-picture"></div>
       <div class="hero-copy"><div class="ornament" aria-hidden="true"><i></i>✦<i></i></div>
-        <h1>Таємні знаки<br><em>${world.genitive}</em></h1>
-        <p>${world.intro}</p>
+        <h1>Таємні знаки<br><em>${esc(world.genitive)}</em></h1>
+        <p>${esc(world.intro)}</p>
       </div></section>
     <section class="panel entry"><span class="entry-symbol" aria-hidden="true">✧</span><h2>Ігрова кімната</h2>
-      <p class="muted">${join ? "Введи код, який передав ведучий." : wizard ? "Запроси друзів на турнір двох факультетів." : "Збери друзів і обери, за кого грати — Селестію чи Луну."}</p>
+      <p class="muted">${subtitle}</p>
       <div class="switch"><button type="button" data-mode="create" class="${!join ? "selected" : ""}" aria-pressed="${!join}">Створити</button><button type="button" data-mode="join" class="${join ? "selected" : ""}" aria-pressed="${join}">Приєднатися</button></div>
-      <form id="entry-form">${join ? "" : `<fieldset class="world-choice"><legend>Світ гри</legend><div>${Object.entries(worlds).map(([id, w]) => `<button type="button" data-world="${id}" aria-pressed="${id === worldId}">${w.title}</button>`).join("")}</div></fieldset>`}<label>Твоє ім’я<input name="name" required maxlength="22" autocomplete="nickname" placeholder="Як тебе називати?" value="${esc(nick)}"></label>
+      <form id="entry-form">${join ? "" : `<fieldset class="world-choice"><legend>Світ гри</legend><div>${Object.entries(worlds).map(([id, w]) => `<button type="button" data-world="${esc(id)}" aria-pressed="${id === worldId}">${esc(w.title)}</button>`).join("")}</div></fieldset>`}<label>Твоє ім’я<input name="name" required maxlength="22" autocomplete="nickname" placeholder="Як тебе називати?" value="${esc(nick)}"></label>
         ${join ? `<label>Код кімнати<input name="code" class="room-input" required minlength="5" maxlength="5" autocapitalize="characters" placeholder="Наприклад, K7LAN" value="${esc(code)}"></label>` : ""}
         <button class="primary full" ${connected ? "" : "disabled"}>${!connected ? "Підключення…" : join ? "Увійти до кімнати" : "Створити кімнату"}</button>
       </form>
       <div class="entry-facts"><div><b>4–12</b><small>гравців</small></div><div><b>2</b><small>команди</small></div><div><b>25</b><small>карток</small></div></div>
     </section>
   </div>
-  <section class="powers-section"><div class="section-line"><h2>${world.magic}</h2><button class="text-btn" data-nav="rules">Усі правила</button></div>
-    <div class="power-grid">${Object.keys(world.spells)
+  <section class="powers-section"><div class="section-line"><h2>${esc(world.magic)}</h2><button class="text-btn" data-nav="rules">Усі правила</button></div>
+    <div class="power-grid">${Object.keys(world.spells || {})
       .map(
         (id) =>
-          `<article class="power-card ${id}"><span class="power-glyph" aria-hidden="true">${world.symbols[id]}</span><div><h3>${world.spells[id]}</h3><p>${spellRules[id]}</p></div></article>`,
+          `<article class="power-card ${esc(id)}"><span class="power-glyph" aria-hidden="true">${esc(world.symbols?.[id] || "✦")}</span><div><h3>${esc(world.spells[id])}</h3><p>${esc(spellRules[id] || world.spellRules?.[id] || "")}</p></div></article>`,
       )
       .join("")}</div></section>`;
 }
@@ -97,7 +104,11 @@ export function rulesPage(worldId) {
     [
       "☾",
       "Знайдіть усі знаки",
-      wizard ? "Перший факультет має 9 знаків, другий — 8. Ще 7 карток нейтральні. Хто відкрив усі свої знаки, перемагає. Хто відкрив Чорну мітку, віддає перемогу суперникам." : "Перша команда має 9 карток, друга — 8. На полі також 7 нейтральних і 1 Дискорд. Команда перемагає, щойно відкрито всі її знаки. Дискорд одразу приносить перемогу супернику.",
+      wizard
+        ? "Перший факультет має 9 знаків, другий — 8. Ще 7 карток нейтральні. Хто відкрив усі свої знаки, перемагає. Хто відкрив Чорну мітку, віддає перемогу суперникам."
+        : worldId === "rezero"
+          ? "Перша команда має 9 знаків, друга — 8. На полі також 7 нейтральних карток і «Повернення через смерть». Команда перемагає, щойно відкрито всі її знаки. Небезпечна картка одразу приносить перемогу супернику."
+          : "Перша команда має 9 карток, друга — 8. На полі також 7 нейтральних і 1 Дискорд. Команда перемагає, щойно відкрито всі її знаки. Дискорд одразу приносить перемогу супернику.",
     ],
     [
       "✶",
