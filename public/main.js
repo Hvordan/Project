@@ -3,7 +3,7 @@ import { lobbyPage, gamePage } from "./room.js";
 import { showPony } from "./pony.js"; // маскот Еквестрії
 import { showUmbridge } from "./umbridge.js"; // маскот Гоґвортсу (Амбридж)
 import "./rem.js"; // Рем лишається на кліку по логотипу в Re:Zero
-import { showRezeroDiscord } from "./Ehida.js"; // сателла Re:Zero для картки Дискорда
+import { showRezeroDiscord } from "./ehidna.js"; // сателла Re:Zero для картки Дискорда
 import { worlds, houses, defaultHouses, roomStyle } from "./worlds.js";
 import { roomVoice } from "./voice.js";
 import * as effects from "./effects.js";
