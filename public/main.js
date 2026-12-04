@@ -1,9 +1,9 @@
 import { $, esc, notify, modal, closeModal, entryPage, rulesPage, decksPage, deckEditor, aiDeckEditor, libraryPage } from "./ui.js";
 import { lobbyPage, gamePage } from "./room.js";
-import { showPony } from "./pony.js"; // маскот Еквестрії
-import { showUmbridge } from "./umbridge.js"; // маскот Гоґвортсу (Амбридж)
+import * as pony from "./pony.js"; // маскот Еквестрії
+import * as umbridge from "./umbridge.js"; // маскот Гоґвортсу (Амбридж)
 import "./rem.js"; // Рем лишається на кліку по логотипу в Re:Zero
-import { showRezeroDiscord } from "./ehidna.js"; // сателла Re:Zero для картки Дискорда
+import { showRezeroDiscord } from "./ehidna.js"; // ехидна Re:Zero для картки Дискорда
 import { worlds, houses, defaultHouses, roomStyle } from "./worlds.js";
 import { roomVoice } from "./voice.js";
 import * as effects from "./effects.js";
@@ -265,15 +265,55 @@ socket.on("connect_error", () => {
 });
 
 // Хто з'являється, коли відкрито картку Дискорда (по одному на світ)
-const discordMascots = { rezero: showRezeroDiscord, hogwarts: showUmbridge, equestria: showPony };
+// Беремо першу експортовану функцію модуля: так не важливо, як саме вона названа.
+// Якщо модуль нічого не експортує, маскот просто не покажеться (у консолі буде попередження).
+const firstExport = (mod, name) => {
+  const fn = Object.values(mod).find((v) => typeof v === "function");
+  if (!fn) console.warn(name + ": модуль нічого не експортує, маскот не покажеться.");
+  return fn;
+};
+const discordMascots = {
+  rezero: showRezeroDiscord,
+  hogwarts: firstExport(umbridge, "umbridge.js"),
+  equestria: firstExport(pony, "pony.js"),
+};
 
 // Спрацьовує лише в момент переходу «гра йде» -> «гру завершено» через Дискорд,
 // тому при перепідключенні чи оновленні сторінки маскот не повторюється.
+// У яких світах затемнювати екран, поки висить маскот (true / false)
+const DIM_WORLDS = { rezero: true, hogwarts: false, equestria: false };
+const DIM_MS = 5600; // трохи довше, ніж маскот на екрані (HIDE_AFTER_MS 5200 + затримка)
+
+// Напівпрозорий чорний шар під маскотом: плавно з'являється й зникає
+let dimEl, dimTimer;
+function dimScreen(ms = DIM_MS) {
+  if (!dimEl) {
+    const style = document.createElement("style");
+    style.textContent =
+      ".mascot-dim{position:fixed;inset:0;z-index:2147482940;pointer-events:none;" +
+      "background:rgba(4,2,12,.68);opacity:0;transition:opacity .5s ease}" +
+      ".mascot-dim.on{opacity:1}" +
+      "@media (prefers-reduced-motion: reduce){.mascot-dim{transition:none}}";
+    document.head.append(style);
+    dimEl = document.createElement("div");
+    dimEl.className = "mascot-dim";
+    dimEl.setAttribute("aria-hidden", "true");
+    document.body.append(dimEl);
+  }
+  clearTimeout(dimTimer);
+  void dimEl.offsetWidth; // щоб перехід спрацював навіть після швидкого повтору
+  dimEl.classList.add("on");
+  dimTimer = setTimeout(() => dimEl.classList.remove("on"), ms);
+}
+
 function announceDiscord(prev, next) {
   if (prev?.stage !== "playing" || next?.stage !== "finished" || next.cause !== "discord") return;
   const show = discordMascots[next.world];
   const lines = worlds[next.world]?.discordLines;
-  setTimeout(() => show?.(lines), 1200); // даємо побачити саму картку й банер
+  setTimeout(() => {
+    if (DIM_WORLDS[next.world]) dimScreen();
+    show?.(lines);
+  }, 1200); // даємо побачити саму картку й банер
 }
 
 socket.on("state", (state) => {
