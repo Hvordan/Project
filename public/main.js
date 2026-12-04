@@ -307,7 +307,9 @@ function dimScreen(ms = DIM_MS) {
 }
 
 function announceDiscord(prev, next) {
+  console.log("DISCORD CHECK", prev?.stage, next?.stage, next?.cause, next?.world); // TODO: прибрати після діагностики
   if (prev?.stage !== "playing" || next?.stage !== "finished" || next.cause !== "discord") return;
+  console.log("DISCORD FIRED", next.world); // TODO: прибрати після діагностики
   const show = discordMascots[next.world];
   const lines = worlds[next.world]?.discordLines;
   setTimeout(() => {
