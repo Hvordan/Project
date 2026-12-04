@@ -369,7 +369,7 @@ async function handleButton(b) {
     return forget();
   }
   if (d.seat) return await act({ type: "seat", team: d.seat, role: d.role });
-  if (d.act) return await act({ type: "act" });
+  if (d.act) return await act({ type: d.act });
   if ("card" in d) {
     const card = room?.cards?.[Number(d.card)];
     if (!card) return;
