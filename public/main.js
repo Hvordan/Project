@@ -68,7 +68,10 @@ function render() {
   if (brandLabel) brandLabel.textContent = world.title;
   const brandLink = $(".brand");
   if (brandLink) brandLink.setAttribute("aria-label", world.title + " — грати");
-  const icon = worldId === "hogwarts" ? "/art/castle-seal.png" : "/art/sigil.svg";
+  const icon =
+  worldId === "hogwarts" ? "/art/castle-seal.png" :
+  worldId === "rezero" ? "/art/rezero-icon.png" :
+  "/art/sigil.svg";
   const favicon = document.querySelector('link[rel="icon"]');
   const brandImg = $(".brand img");
   if (favicon && favicon.getAttribute("href") !== icon) {
