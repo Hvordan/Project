@@ -1,8 +1,9 @@
 import { $, esc, notify, modal, closeModal, entryPage, rulesPage, decksPage, deckEditor, aiDeckEditor, libraryPage } from "./ui.js";
 import { lobbyPage, gamePage } from "./room.js";
-import "./pony.js";
-import "./umbridge.js"; // подключение модуля Амбридж для мира Хогвартс
-import "./rem.js"; // подключение модуля Рем для мира Re:Zero
+import { showPony } from "./pony.js"; // маскот Еквестрії
+import { showUmbridge } from "./umbridge.js"; // маскот Гоґвортсу (Амбридж)
+import "./rem.js"; // Рем лишається на кліку по логотипу в Re:Zero
+import { showRezeroDiscord } from "./rezero-discord.js"; // ехдина Re:Zero для картки Дискорда
 import { worlds, houses, defaultHouses, roomStyle } from "./worlds.js";
 import { roomVoice } from "./voice.js";
 import * as effects from "./effects.js";
@@ -263,6 +264,18 @@ socket.on("connect_error", () => {
   render();
 });
 
+// Хто з'являється, коли відкрито картку Дискорда (по одному на світ)
+const discordMascots = { rezero: showRezeroDiscord, hogwarts: showUmbridge, equestria: showPony };
+
+// Спрацьовує лише в момент переходу «гра йде» -> «гру завершено» через Дискорд,
+// тому при перепідключенні чи оновленні сторінки маскот не повторюється.
+function announceDiscord(prev, next) {
+  if (prev?.stage !== "playing" || next?.stage !== "finished" || next.cause !== "discord") return;
+  const show = discordMascots[next.world];
+  const lines = worlds[next.world]?.discordLines;
+  setTimeout(() => show?.(lines), 1200); // даємо побачити саму картку й банер
+}
+
 socket.on("state", (state) => {
   if (
     room &&
@@ -272,12 +285,14 @@ socket.on("state", (state) => {
   )
     closeModal();
   // Ефекти порівнюють старий і новий стан: переворот, проявлення чи чорнильний слід, банери, фінал.
+  const prev = room;
   const events = effects.diff(room, state);
   effects.prepare(events);
   room = state;
   clockOffset = (state?.serverNow ?? Date.now()) - Date.now();
   render();
   effects.handle(events, state);
+  announceDiscord(prev, state);
 });
 
 socket.on("notice", notify);
@@ -551,5 +566,3 @@ document.addEventListener("submit", async (e) => {
 render();
 loadDecks().catch((error) => notify(error.message));
 socket.connect();
-
-
