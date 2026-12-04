@@ -1,4 +1,3 @@
-
 html[data-world="rezero"] {
   --bg: #121024;
   --panel: #1f1b36;
@@ -359,4 +358,41 @@ html[data-world="rezero"] .rem-bubble::after {
   html[data-world="rezero"] .witch-kiss::after {
     display: none;
   }
+}
+
+/* Магічна іскра при відкритті картки (Re:Zero). Колір залежить від типу картки. */
+html[data-world="rezero"] .tile .spark {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  --c: #a9dcff;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, var(--c) 0%, transparent 62%);
+  box-shadow: 0 0 22px 4px var(--c);
+  animation: rz-spark 0.65s ease-out both;
+  animation-delay: var(--fx-delay, 0ms);
+}
+html[data-world="rezero"] .tile.sun .spark { --c: #ff9eb5; }
+html[data-world="rezero"] .tile.moon .spark { --c: #98d2ff; }
+html[data-world="rezero"] .tile.neutral .spark { --c: #e8e3d6; }
+html[data-world="rezero"] .tile.discord .spark {
+  --c: #ff4d6d;
+  animation-name: rz-rewind;
+  animation-duration: 1.6s;
+}
+
+@keyframes rz-spark {
+  0% { opacity: 0; transform: scale(0.6); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+/* «Перемотка часу»: спалах не розширюється, а схлопується всередину */
+@keyframes rz-rewind {
+  0% { opacity: 0; transform: scale(1.5); }
+  20% { opacity: 1; }
+  60% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(0.3); }
 }
