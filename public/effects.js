@@ -82,6 +82,22 @@ const sounds = {
     tone(a, 149, 0.05, 1.1, { type: "sawtooth", to: 52, gain: 0.05 });
     tone(a, 1400, 0, 0.25, { type: "square", to: 300, gain: 0.03 });
   },
+  // Re:Zero: короткий «магічний» дзвін при відкритті звичайної картки.
+  magic: (a) => {
+    tone(a, 880, 0, 0.18, { gain: 0.04, to: 1320 });
+    tone(a, 1760, 0.06, 0.3, { gain: 0.022 });
+  },
+  // Re:Zero: «Повернення через смерть» — два удари серця, перемотка часу назад
+  // і тривожне низьке відлуння.
+  rewind: (a) => {
+    tone(a, 60, 0, 0.16, { gain: 0.14, to: 38 });
+    tone(a, 55, 0.24, 0.2, { gain: 0.12, to: 36 });
+    tone(a, 180, 0.6, 0.9, { type: "sawtooth", to: 1500, gain: 0.03 });
+    tone(a, 1500, 1.5, 0.9, { type: "sawtooth", to: 70, gain: 0.04 });
+    tone(a, 1480, 1.5, 0.9, { type: "square", to: 66, gain: 0.015 });
+    tone(a, 98, 2.35, 1.3, { type: "triangle", gain: 0.06, to: 82 });
+    tone(a, 104, 2.35, 1.3, { type: "triangle", gain: 0.04, to: 78 });
+  },
   win: (a) => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(a, f, i * 0.1, 0.4, { gain: 0.06 })),
   lose: (a) =>
     [440, 370, 294].forEach((f, i) => tone(a, f, i * 0.18, 0.45, { type: "triangle", gain: 0.06 })),
@@ -142,7 +158,9 @@ export function prepare(events) {
 // й пробігають сліди. Туман Чорної мітки теж прив'язаний до часу події.
 export function decorate(root) {
   const now = performance.now();
-  const ink = document.documentElement.dataset.world === "hogwarts";
+  const world = document.documentElement.dataset.world;
+  const ink = world === "hogwarts";
+  const rez = world === "rezero";
   for (const [index, start] of fresh) {
     const tile = root.querySelector(`.board [data-card="${index}"]`);
     const danger = tile?.classList.contains("discord");
@@ -153,13 +171,22 @@ export function decorate(root) {
     }
     if (!tile) continue;
     const delay = `${Math.round(start - now)}ms`;
-    tile.classList.add(ink ? "inking" : "flipping");
+    tile.classList.add(ink ? "inking" : rez ? "rezero-seal" : "flipping");
     tile.style.setProperty("--fx-delay", delay);
+    // Re:Zero: поверх перевороту спалахує магічна іскра кольору команди.
+    if (rez && !tile.querySelector(".spark"))
+      tile.insertAdjacentHTML("beforeend", '<span class="spark" aria-hidden="true"></span>');
     if (ink && !tile.querySelector(".ink-steps"))
       tile.insertAdjacentHTML("beforeend", '<span class="ink-steps" aria-hidden="true"></span>');
     if (ink && danger) {
       const board = tile.closest(".board");
       board.classList.add("dark-mark");
+      board.style.setProperty("--fx-delay", delay);
+    }
+    // Re:Zero: серпанок «Поцілунку Відьми» над полем при картці небезпеки.
+    if (rez && danger) {
+      const board = tile.closest(".board");
+      board.classList.add("witch-kiss");
       board.style.setProperty("--fx-delay", delay);
     }
   }
@@ -171,18 +198,22 @@ export function handle(events, s) {
   if (!events.length) return;
   const has = (type) => events.some((e) => e.type === type);
   const you = meIn(s);
-  const { names, world, wizard } = roomStyle(s);
+  const { names, world, wizard, rezero } = roomStyle(s);
   if (has("lobby")) closeFinale();
   if (has("start") || has("lobby"))
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
   const reveals = events.filter((e) => e.type === "reveal");
   const discord = reveals.some((e) => e.kind === "discord");
-  if (reveals.length) play("flip");
+  if (reveals.length && !(rezero && discord)) play(rezero ? "magic" : "flip");
   if (discord) {
-    play("discord");
-    vibrate([90, 50, 90, 50, 220]);
+    play(rezero ? "rewind" : "discord");
+    vibrate(rezero ? [60, 120, 60, 300] : [90, 50, 90, 50, 220]);
     quake();
-    banner(world.danger + "!", wizard ? "Темна магія вирвалася на волю" : "Хаос вирвався на волю", "danger");
+    banner(
+      world.danger + "!",
+      wizard ? "Темна магія вирвалася на волю" : rezero ? "Час повернувся назад" : "Хаос вирвався на волю",
+      "danger",
+    );
   }
   if (has("finish")) {
     clearTimeout(finaleTimer);
