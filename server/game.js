@@ -39,6 +39,7 @@ export function newRoom(code, creator, deck, world = deck.world || "equestria") 
     turn: null,
     winner: null,
     reason: "",
+    cause: "",
     used: {},
     history: [],
     chat: [],
@@ -70,10 +71,12 @@ export function expireTurn(room, now = Date.now()) {
 export function remaining(room, team) {
   return room.cards.filter((c) => c.kind === team && !c.open).length;
 }
-function finish(room, winner, reason) {
+// cause — технічна причина завершення («discord» тощо); клієнт за нею запускає маскота
+function finish(room, winner, reason, cause = "") {
   room.stage = "finished";
   room.winner = winner;
   room.reason = reason;
+  room.cause = cause;
   log(room, "Перемога команди «" + roomStyle(room).names[winner] + "». " + reason);
 }
 export function backToLobby(room) {
@@ -83,6 +86,7 @@ export function backToLobby(room) {
     turn: null,
     winner: null,
     reason: "",
+    cause: "",
     history: [],
     used: {},
   });
@@ -113,6 +117,7 @@ function startGame(room, online, now) {
     history: [],
     winner: null,
     reason: "",
+    cause: "",
   });
   startTurn(room, first, now);
 }
@@ -231,7 +236,13 @@ export function applyAction(room, player, action, { online, now = Date.now(), ge
   requireRule(card && !card.open, "Ця картка недоступна.");
   card.open = true;
   log(room, player.name + " відкриває «" + card.word + "».");
-  if (card.kind === "discord") return finish(room, otherTeam(player.team), room.world === "hogwarts" ? "Відкрито Чорну мітку." : "Відкрито картку Дискорда.");
+  if (card.kind === "discord")
+    return finish(
+      room,
+      otherTeam(player.team),
+      room.world === "hogwarts" ? "Відкрито Чорну мітку." : "Відкрито картку Дискорда.",
+      "discord",
+    );
   if (teams.includes(card.kind) && remaining(room, card.kind) === 0)
     return finish(room, card.kind, "Знайдено всі знаки команди.");
   turn.guesses--;
